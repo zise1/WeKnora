@@ -193,23 +193,16 @@ jobs:
 
       - name: Install SQLite headers (Windows)
         if: runner.os == 'Windows'
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir -p "$RUNNER_TEMP/sqlite"
-          curl -L https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip -o "$RUNNER_TEMP/sqlite.zip"
-          unzip -o "$RUNNER_TEMP/sqlite.zip" -d "$RUNNER_TEMP/sqlite"
-          SQLITE_DIR="$(find "$RUNNER_TEMP/sqlite" -name sqlite3.h -printf '%h\n' | head -1)"
-          echo "SQLITE_INCLUDE_DIR=$SQLITE_DIR" >> "$GITHUB_ENV"
-            - name: Resolve version
-              id: ver
-              shell: bash
-              run: |
-                if [ -n "${{ inputs.tag }}" ]; then
-                  VERSION="${{ inputs.tag }}"
-                else
-                  VERSION="${GITHUB_REF#refs/tags/}"
-                fi
-                echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          $dir = "$env:RUNNER_TEMP\sqlite"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $zip = "$env:RUNNER_TEMP\sqlite.zip"
+          Invoke-WebRequest "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          $header = Get-ChildItem $dir -Filter sqlite3.h -Recurse | Select-Object -First 1
+          if (-not $header) { throw "sqlite3.h not found" }
+          "SQLITE_INCLUDE_DIR=$($header.DirectoryName)" >> $env:GITHUB_ENV
 
       - name: Pre-compile Go packages (Windows)
         if: runner.os == 'Windows'
