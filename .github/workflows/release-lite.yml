@@ -342,6 +342,8 @@ jobs:
           find cmd/desktop/build -type f -print
           echo "=== Build bin directory ==="
           ls -lah "cmd/desktop/build/bin" || true
+          echo "=== Check Windows executable ==="
+          file "cmd/desktop/build/bin/WeKnora Lite" || true
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
