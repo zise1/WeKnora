@@ -210,6 +210,10 @@ jobs:
         run: |
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
           export CGO_CFLAGS="-Wno-deprecated-declarations"
+          if [ -n "$SQLITE_INCLUDE_DIR" ]; then
+            SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
+            export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
+          fi
           cd cmd/desktop
           go build -p 1 -buildvcs=false -tags "desktop,sqlite_fts5,production" -o _prebuild_tmp.exe . || true
           rm -f _prebuild_tmp.exe
@@ -222,6 +226,10 @@ jobs:
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
+          if [ -n "$SQLITE_INCLUDE_DIR" ]; then
+            SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
+            export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
+          fi
             if [ "${{ runner.os }}" = "Windows" ]; then
           export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_DIR"
           fi
