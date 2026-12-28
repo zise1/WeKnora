@@ -349,14 +349,22 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          echo "=== All generated files ==="
-          find cmd/desktop/build -type f -print
-          echo "=== Build bin directory ==="
-          ls -lah "cmd/desktop/build/bin" || true
-          echo "=== Check Windows executable ==="
-          file "cmd/desktop/build/bin/WeKnora Lite" || true
-      - uses: actions/upload-artifact@v7
-        with:
+          INSTALLER="cmd/desktop/build/bin/WeKnora Lite-amd64-installer.exe"
+          ARTIFACT="WeKnora-Lite-App_${{ steps.ver.outputs.version }}_windows_amd64_setup.exe"
+      
+          echo "=== Check installer ==="
+          if [ ! -f "$INSTALLER" ]; then
+            echo "ERROR: Installer not found: $INSTALLER"
+            exit 1
+          fi
+      
+          echo "=== Copy installer to artifact path ==="
+          cp "$INSTALLER" "$ARTIFACT"
+      
+          echo "=== Verify artifact ==="
+          ls -lh "$ARTIFACT"
+            - uses: actions/upload-artifact@v7
+              with:
           name: ${{ matrix.artifact_name }}
           path: |
             WeKnora-Lite-App_*
