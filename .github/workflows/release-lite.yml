@@ -208,7 +208,7 @@ jobs:
         run: |
            $dir = "$env:RUNNER_TEMP\sqlite"
            New-Item -ItemType Directory -Force -Path $dir | Out-Null
-            $zip = "$env:RUNNER_TEMP\sqlite.zip"
+           $zip = "$env:RUNNER_TEMP\sqlite.zip"
            Invoke-WebRequest "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip" -OutFile $zip
            Expand-Archive -Path $zip -DestinationPath $dir -Force
            $header = Get-ChildItem $dir -Filter sqlite3.h -Recurse | Select-Object -First 1
