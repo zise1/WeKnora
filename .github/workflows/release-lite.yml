@@ -210,10 +210,18 @@ jobs:
         run: |
           export GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn
           export CGO_CFLAGS="-Wno-deprecated-declarations"
-          if [ -n "$SQLITE_INCLUDE_DIR" ]; then
-            SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
-            export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
+
+          echo "SQLite directory: $SQLITE_INCLUDE_DIR"
+          SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
+          echo "SQLite POSIX directory: $SQLITE_INCLUDE_POSIX"
+
+          if [ ! -f "$SQLITE_INCLUDE_POSIX/sqlite3.h" ]; then
+            echo "ERROR: sqlite3.h not found"
+            exit 1
           fi
+
+          export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
+
           cd cmd/desktop
           go build -p 1 -buildvcs=false -tags "desktop,sqlite_fts5,production" -o _prebuild_tmp.exe . || true
           rm -f _prebuild_tmp.exe
