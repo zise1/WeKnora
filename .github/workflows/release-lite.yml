@@ -226,6 +226,17 @@ jobs:
           go build -p 1 -buildvcs=false -tags "desktop,sqlite_fts5,production" -o _prebuild_tmp.exe . || true
           rm -f _prebuild_tmp.exe
 
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+           if [ -n "${{ inputs.tag }}" ]; then
+            VERSION="${{ inputs.tag }}"
+            else
+             VERSION="${GITHUB_REF#refs/tags/}"
+           fi
+            echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+            
       - name: Build desktop app
         shell: bash
         run: |
