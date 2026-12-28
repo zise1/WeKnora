@@ -345,29 +345,31 @@ jobs:
           shasum -a 256 "${ARCHIVE}.tar.gz" > "${ARCHIVE}.tar.gz.sha256"
 
       # ── Windows: NSIS installer includes licenses and corresponding source ──
+    # ── Windows: NSIS installer includes licenses and corresponding source ──
       - name: Package Windows app
         if: runner.os == 'Windows'
         shell: bash
         run: |
           INSTALLER="cmd/desktop/build/bin/WeKnora Lite-amd64-installer.exe"
           ARTIFACT="WeKnora-Lite-App_${{ steps.ver.outputs.version }}_windows_amd64_setup.exe"
-      
+  
           echo "=== Check installer ==="
           if [ ! -f "$INSTALLER" ]; then
             echo "ERROR: Installer not found: $INSTALLER"
             exit 1
           fi
-      
+  
           echo "=== Copy installer to artifact path ==="
           cp "$INSTALLER" "$ARTIFACT"
-      
+  
           echo "=== Verify artifact ==="
           ls -lh "$ARTIFACT"
-            - uses: actions/upload-artifact@v7
-              with:
+  
+      # ── Upload platform artifact ──
+      - uses: actions/upload-artifact@v7
+        with:
           name: ${{ matrix.artifact_name }}
-          path: |
-            WeKnora-Lite-App_*
+          path: WeKnora-Lite-App_*
           retention-days: 3
 
   # ── 3. Create GitHub Release ──
