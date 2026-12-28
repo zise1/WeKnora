@@ -229,6 +229,9 @@ jobs:
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
+            if [ "${{ runner.os }}" = "Windows" ]; then
+          export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_DIR"
+          fi
 
           BUILD_TAGS="sqlite_fts5"
           NSIS_FLAG=""
