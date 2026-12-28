@@ -235,10 +235,10 @@ jobs:
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
           if [ "${{ runner.os }}" = "Windows" ]; then
-            SQLITE_INCLUDE_WIN="$(cygpath -m "$SQLITE_INCLUDE_DIR")"
-            echo "SQLite include path: $SQLITE_INCLUDE_WIN"
-            test -f "$SQLITE_INCLUDE_WIN/sqlite3.h" || exit 1
-            export CGO_CFLAGS="-Wno-deprecated-declarations -I$SQLITE_INCLUDE_WIN"
+            SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
+            echo "SQLite include path: $SQLITE_INCLUDE_POSIX"
+            test -f "$SQLITE_INCLUDE_POSIX/sqlite3.h" || exit 1
+            export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
             echo "CGO_CFLAGS=$CGO_CFLAGS"
           fi
 
