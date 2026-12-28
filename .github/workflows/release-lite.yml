@@ -191,18 +191,28 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install nsis -y
 
-      - name: Install SQLite headers (Windows)
+      - name: Configure NSIS PATH (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $dir = "$env:RUNNER_TEMP\sqlite"
-          New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          $zip = "$env:RUNNER_TEMP\sqlite.zip"
-          Invoke-WebRequest "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip" -OutFile $zip
-          Expand-Archive -Path $zip -DestinationPath $dir -Force
-          $header = Get-ChildItem $dir -Filter sqlite3.h -Recurse | Select-Object -First 1
-          if (-not $header) { throw "sqlite3.h not found" }
-          "SQLITE_INCLUDE_DIR=$($header.DirectoryName)" >> $env:GITHUB_ENV
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (-not (Test-Path "$nsis\makensis.exe")) {
+            throw "makensis.exe not found at $nsis"
+          }
+          "$nsis" >> $env:GITHUB_PATH
+          & "$nsis\makensis.exe" /VERSION
+            - name: Install SQLite headers (Windows)
+              if: runner.os == 'Windows'
+              shell: pwsh
+              run: |
+                $dir = "$env:RUNNER_TEMP\sqlite"
+                New-Item -ItemType Directory -Force -Path $dir | Out-Null
+                $zip = "$env:RUNNER_TEMP\sqlite.zip"
+                Invoke-WebRequest "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip" -OutFile $zip
+                Expand-Archive -Path $zip -DestinationPath $dir -Force
+                $header = Get-ChildItem $dir -Filter sqlite3.h -Recurse | Select-Object -First 1
+                if (-not $header) { throw "sqlite3.h not found" }
+                "SQLITE_INCLUDE_DIR=$($header.DirectoryName)" >> $env:GITHUB_ENV
 
       - name: Pre-compile Go packages (Windows)
         if: runner.os == 'Windows'
