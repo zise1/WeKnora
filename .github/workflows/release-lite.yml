@@ -226,12 +226,11 @@ jobs:
           eval "$(./scripts/get_version.sh env)"
           LDFLAGS="$(./scripts/get_version.sh ldflags) -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"
           export CGO_CFLAGS="-Wno-deprecated-declarations"
-          if [ -n "$SQLITE_INCLUDE_DIR" ]; then
+          if [ "${{ runner.os }}" = "Windows" ]; then
             SQLITE_INCLUDE_POSIX="$(cygpath -u "$SQLITE_INCLUDE_DIR")"
+            echo "SQLite headers: $SQLITE_INCLUDE_POSIX"
+            test -f "$SQLITE_INCLUDE_POSIX/sqlite3.h" || exit 1
             export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_POSIX"
-          fi
-            if [ "${{ runner.os }}" = "Windows" ]; then
-          export CGO_CFLAGS="$CGO_CFLAGS -I$SQLITE_INCLUDE_DIR"
           fi
 
           BUILD_TAGS="sqlite_fts5"
