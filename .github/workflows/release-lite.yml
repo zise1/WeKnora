@@ -338,11 +338,18 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          ARCHIVE="WeKnora-Lite-App_${{ steps.ver.outputs.version }}_${{ matrix.arch_label }}"
+          echo "=== Search generated installers ==="
+          find cmd/desktop/build -type f -iname "*.exe" -print
+
+          echo "=== Check expected installer ==="
           INSTALLER="cmd/desktop/build/bin/WeKnora Lite-amd64-installer.exe"
-          # Do not publish a bare executable if NSIS was unavailable: the
-          # installer also carries the notices/source and supports auto-update.
-          test -f "$INSTALLER"
+
+          if [ ! -f "$INSTALLER" ]; then
+            echo "ERROR: Expected installer not found"
+            exit 1
+          fi
+
+          ARCHIVE="WeKnora-Lite-App_${{ steps.ver.outputs.version }}_${{ matrix.arch_label }}"
           cp "$INSTALLER" "${ARCHIVE}_setup.exe"
           sha256sum "${ARCHIVE}_setup.exe" > "${ARCHIVE}_setup.exe.sha256"
 
